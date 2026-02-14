@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whac a Mole</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            background: url("bg3.png"); 
+            background-size: cover ;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            background-position: center;
+            color: white;
+            margin: 0; /* NEW: Ensures no default margin */
+            overflow: hidden; /* NEW: Prevents scrollbars from the loading screen */
+        }
+
+        /* --- NEW: Loading Screen Styles --- */
+        #loading-screen {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #play-btn {
+            font-size: 2em;
+            padding: 20px 40px;
+            cursor: pointer;
+            border-radius: 15px;
+            border: 3px solid white;
+            background-color: #4CAF50;
+            color: white;
+            text-shadow: 2px 2px 4px #000000;
+            transition: transform 0.2s ease;
+        }
+
+        #play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* NEW: Hides the game container initially */
+        #game-container {
+            display: none;
+        }
+        /* --- End of New Styles --- */
+
+
+        h1, h2 {
+             text-shadow: 2px 2px 4px #000000;
+        }
+
+          #board {
+            width: 95vw;            /* Take up 95% of the viewport width on mobile */
+            max-width: 540px;       /* Cap width at 540px for desktop */
+            aspect-ratio: 1 / 1;    /* Maintain a perfect square shape */
+            height: auto;           /* Let aspect-ratio determine height */
+            margin: 10px auto;
+            display: flex;
+            flex-wrap: wrap;
+            background: url("./soil.png");
+            background-size: cover;
+            border: 3px solid white;
+            border-radius: 25px;
+            position: relative; /* Added relative positioning for the restart button */
+            box-sizing: border-box; /* Include border in dimensions */
+        }
+  #board div {
+            width: 33.33%;          /* 1/3 of the container width */
+            height: 33.33%;         /* 1/3 of the container height */
+            background-image: url("./pipe.png");
+            background-size: cover; 
+            background-repeat: no-repeat;
+            background-position: center;
+            /* Center the mole/plant images */
+            display: flex;
+            justify-content: center;
+            padding-bottom: 4%;
+            /* UPDATED: Align to top (flex-start) instead of center */
+            align-items: flex-start; 
+             /* UPDATED: Add some padding to push it down slightly from the very top edge */
+            overflow: hidden; 
+            box-sizing: border-box; /* Ensures padding doesn't affect width/height */
+        }
+
+        #board div img {
+            width: 65%;             /* Scale relative to the pipe size */
+            height: 65%;
+            object-fit: contain;
+            user-select: none;
+            -moz-user-select: none;
+            -webkit-user-drag: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        
+         #restart-btn {
+            padding: 20px 40px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 15px;
+            border: 3px solid white;
+            background-color: #ff4757; /* Red color for visibility */
+            color: white;
+            text-shadow: 2px 2px 4px #000000;
+            
+            /* Absolute positioning to center it in the board */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100; /* Ensure it is on top of everything */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        #restart-btn:hover {
+            background-color: #e84118;
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+   #guide {
+            width: 90%;             /* Responsive width */
+            max-width: 540px;       /* Max width */
+            margin: 10px auto;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            border: 2px solid white;
+            box-sizing: border-box;
+        }
+
+        #guide h3 {
+            margin-top: 0;
+        }
+         #score-box {
+            background-color: rgba(7, 92, 4, 0.5); /* Dark semi-transparent background */
+            border: 2px solid rgb(23, 122, 84);
+            border-radius: 15px;
+            padding: 5px 40px;
+            display: inline-block;
+            margin: 10px auto;
+            box-shadow: 0 4px 8px rgba(80, 7, 7, 0.3);
+            backdrop-filter: blur(5px); /* Adds a nice glass effect */
+        }
+
+        #score {
+            margin: 0;
+            font-size: 2rem;
+            color: #fafafa;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loading-screen">
+        <h1 style="color: #8de21d;">Welcome to our first Based community game</h1>
+        <h2 style="color: #06af3e;">BONK THE MOGG</h2>
+        <button id="play-btn">▶️ Play Game</button>
+    </div>
+
+    <div id="game-container">
+        <h1 style="color: #cfe606;">BONK THE MOGG</h1>
+     <div id="score-box">   <h2 id="score">0🍌</h2> </div>
+        
+        
+        
+        <div id="board">
+            <button id="restart-btn" class="hidden">↻ Restart Game</button>
+        </div>
+
+        <div id="guide">
+            <h3 style="background-color: blueviolet; display: inline;">How to Play 🕹️</h3>
+            <p>
+                The goal is simple: Hit the MOGG (BASED) as it appears from the pipes to collect bananas. Dont try to touch the cactus otherwise <strong>GAME OVER!</strong>
+            </p>
+        </div>
+    </div>
+
+
+    <audio id="background-music" src="15_wWt0p9a.mp3" loop></audio>
+    <audio id="hit-sound" src="slap-sound-effect-funny-memes (1).mp3"></audio>
+    <audio id="game-over-sound" src="game-over-arcade-6435.mp3"></audio>
+
+
+    <script>
+    let currMoleTile;
+    let currPlantTile;
+    let score = 0 ;
+    let gameOver = false;
+    
+    let restartBtn;
+
+    // Audio elements
+    let bgMusic;
+    let hitSound;
+    let gameOverSound;
+    
+    // REMOVED: isMusicStarted variable is no longer needed
+
+    window.onload = function() {
+        setGame();
+    }
+
+    function setGame() {
+        // NEW: Get elements for loading screen and game container
+        const loadingScreen = document.getElementById("loading-screen");
+        const playBtn = document.getElementById("play-btn");
+        const gameContainer = document.getElementById("game-container");
+
+        // Set up the board
+        for (let i = 0; i < 9; i++) {
+            let tile = document.createElement("div");
+            tile.id = i.toString();
+            tile.addEventListener("click", selectTile);
+            document.getElementById("board").appendChild(tile);
+        }
+        
+        setInterval(setMole, 1000);
+        setInterval(setPlant, 2000);
+
+        restartBtn = document.getElementById("restart-btn");
+        restartBtn.addEventListener("click", restartGame);
+
+        // Get the audio elements from the HTML
+        bgMusic = document.getElementById("background-music");
+        hitSound = document.getElementById("hit-sound");
+        gameOverSound = document.getElementById("game-over-sound");
+        bgMusic.volume = 0.3;
+
+        // NEW: Event listener for the play button
+        playBtn.addEventListener("click", () => {
+            loadingScreen.style.display = "none";
+            gameContainer.style.display = "block";
+            bgMusic.play();
+        });
+    }
+
+    function restartGame() {
+        score = 0 ;
+        gameOver = false;
+        
+        document.getElementById("score").innerText = "0 🍌";
+        restartBtn.classList.add("hidden");
+
+        bgMusic.currentTime = 0;
+        bgMusic.play();
+    }
+
+    function getRandomTile() {
+        let num = Math.floor(Math.random() * 9);
+        return num.toString();
+    }
+
+    function setMole() {
+        if (gameOver) {
+            return;
+        }
+        if (currMoleTile) {
+            currMoleTile.innerHTML = "";
+        }
+        let mole = document.createElement("img");
+        mole.src = "mogg1.gif";
+
+        let num = getRandomTile();
+        if (currPlantTile && currPlantTile.id == num) {
+            return;
+        }
+        currMoleTile = document.getElementById(num);
+        currMoleTile.appendChild(mole);
+    }
+
+    function setPlant() {
+        if (gameOver) {
+            return;
+        }
+        if (currPlantTile) {
+            currPlantTile.innerHTML = "";
+        }
+        let plant = document.createElement("img");
+        plant.src ="mole.png";
+
+        let num = getRandomTile();
+        if (currMoleTile && currMoleTile.id == num) {
+            return;
+        }
+        currPlantTile = document.getElementById(num);
+        currPlantTile.appendChild(plant);
+    }
+
+    function selectTile() {
+        // REMOVED: Logic to start music on first click is gone from here
+
+        if (gameOver) {
+            return;
+        }
+        if (this == currMoleTile) {
+            score += 1;
+            document.getElementById("score").innerText = score.toString() + "🍌";
+            
+            hitSound.currentTime = 0;
+            hitSound.play();
+        }
+        else if (this == currPlantTile) {
+            document.getElementById("score").innerText = "GAME OVER: " + score.toString ();
+            gameOver = true;
+            restartBtn.classList.remove("hidden");
+
+            bgMusic.pause();
+            gameOverSound.play();
+        }
+    }
+</script>
+        
+</body>
+</html>
